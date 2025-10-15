@@ -1,0 +1,409 @@
+<!doctype html>
+<html lang="bn">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Raiya Fashion — Final</title>
+<style>
+:root{--accent:#fa4a05;--muted:#666;--bg:#faf8f6}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;background:var(--bg);color:#111;-webkit-font-smoothing:antialiased}
+a{color:inherit;text-decoration:none}
+
+/* Header */
+.header{background:var(--accent);color:#fff;padding:12px 6%;display:flex;align-items:center;justify-content:space-between;gap:12px;position:sticky;top:0;z-index:50;box-shadow:0 6px 20px rgba(0,0,0,0.08)}
+.header-left{display:flex;align-items:center;gap:12px}
+.logo-box{width:56px;height:56px;border-radius:12px;overflow:hidden;background:#fff;display:flex;align-items:center;justify-content:center;padding:6px}
+.logo-box img{width:100%;height:100%;object-fit:contain}
+.header-title{font-weight:800;font-size:18px}
+.header-sub{font-size:12px;opacity:0.95}
+.header-right{display:flex;flex-direction:column;align-items:flex-end;gap:6px}
+.header-right .phone{background:rgba(255,255,255,0.12);padding:6px 10px;border-radius:10px;font-weight:700}
+.header-right .wa-btn{background:#fff;color:var(--accent);padding:6px 10px;border-radius:10px;font-weight:800;border:0;cursor:pointer}
+
+/* Hero */
+.hero{padding:28px 6% 22px;background:linear-gradient(135deg,var(--accent),#ff8a33);color:#fff;border-bottom-left-radius:18px;border-bottom-right-radius:18px;margin-bottom:18px}
+.hero h1{margin:0;font-size:24px;font-weight:900}
+.hero p{margin:8px 0 12px;color:rgba(255,255,255,0.95)}
+
+/* Container & grid */
+.container{max-width:1100px;margin:0 auto;padding:0 6% 80px}
+.products-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px}
+
+/* Product card */
+.card{background:#fff;border-radius:12px;overflow:hidden;border:1px solid #eee;display:flex;flex-direction:column;transition:transform .18s,box-shadow .18s}
+.card:hover{transform:translateY(-6px);box-shadow:0 12px 30px rgba(14,20,30,0.06)}
+.carousel{position:relative;height:0;padding-top:75%;overflow:hidden;background:#f6f6f6}
+.carousel .slide{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;transition:opacity .28s;opacity:0}
+.carousel .slide img{width:100%;height:100%;object-fit:cover;display:block;cursor:pointer}
+.carousel .slide.active{opacity:1}
+.carousel .nav{position:absolute;top:50%;transform:translateY(-50%);width:100%;display:flex;justify-content:space-between;padding:0 8px;pointer-events:none}
+.carousel .nav button{pointer-events:auto;background:rgba(0,0,0,0.45);color:#fff;border:0;padding:6px 8px;border-radius:8px;cursor:pointer}
+.carousel .dots{position:absolute;left:50%;transform:translateX(-50%);bottom:8px;display:flex;gap:6px}
+.carousel .dots button{width:8px;height:8px;border-radius:50%;border:0;background:rgba(255,255,255,0.6);cursor:pointer}
+.carousel .dots button.active{background:#fff}
+
+/* card body */
+.card .body{padding:12px;display:flex;flex-direction:column;gap:8px;flex:1}
+.card h3{margin:0;font-size:16px;color:var(--accent);font-weight:800}
+.price-row{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.price{font-weight:900;color:#e65100}
+.old{font-size:12px;color:#999;text-decoration:line-through}
+.stock-badge{padding:6px 8px;border-radius:8px;font-weight:700;font-size:12px;color:#fff;position:absolute;left:8px;top:8px;z-index:5}
+.stock-available{background:#2ecc71}
+.stock-out{background:#e74c3c}
+.rating{display:flex;gap:6px;align-items:center;font-size:13px;color:#f1c40f}
+.actions{display:flex;gap:8px;margin-top:8px}
+.btn{flex:1;padding:10px;border-radius:8px;border:0;cursor:pointer;font-weight:800;color:#fff;font-size:13px}
+.btn-order{background:linear-gradient(90deg,#ff7043,#ff8a33)}
+.btn-wa{background:#25d366}
+.btn-msg{background:#0084ff}
+.btn-disabled{background:#ddd;color:#888;cursor:not-allowed}
+
+/* small details */
+.small{font-size:13px;color:var(--muted)}
+.footer{margin-top:22px;padding:18px;text-align:center;color:#555;font-size:13px;background:linear-gradient(90deg,#ff6a6a,#ffb199);border-radius:12px}
+
+/* fullscreen modal for image viewer */
+.viewer{position:fixed;inset:0;background:rgba(0,0,0,0.95);display:none;align-items:center;justify-content:center;z-index:2000}
+.viewer.show{display:flex}
+.viewer .vimg{max-width:96%;max-height:86%;object-fit:contain}
+.viewer .vclose{position:absolute;top:18px;right:18px;background:rgba(255,255,255,0.1);border:0;color:#fff;padding:8px 10px;border-radius:8px;font-size:18px;cursor:pointer}
+.viewer .vnav{position:absolute;left:12px;right:12px;top:50%;display:flex;justify-content:space-between;transform:translateY(-50%)}
+.viewer .vnav button{background:transparent;border:0;color:#fff;font-size:32px;cursor:pointer;padding:12px}
+
+/* order modal */
+.order-modal{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top-left-radius:12px;border-top-right-radius:12px;padding:14px;border:1px solid #eee;box-shadow:0 -12px 40px rgba(0,0,0,0.08);max-height:92vh;overflow:auto;display:none;z-index:1500}
+.order-modal.show{display:block}
+
+/* helpers */
+.hidden{display:none}
+
+/* responsive */
+@media (max-width:720px){
+  .header{padding:10px 4%}
+  .logo-box{width:48px;height:48px}
+  .hero{padding:20px 4%}
+  .carousel{padding-top:80%}
+  .header-right{align-items:flex-end}
+  /* ========== Order Form Styles Fix ========== */
+.input {
+  width: 100%;
+  padding: 10px 12px;
+  margin-top: 6px;
+  border-radius: 8px;
+  border: 1px solid #ddd;
+  font-size: 14px;
+  font-family: inherit;
+  outline: none;
+  transition: all .2s;
+}
+.input:focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px rgba(250,74,5,0.15);
+}
+
+.confirm {
+  width: 100%;
+  padding: 12px;
+  border: none;
+  border-radius: 8px;
+  background: linear-gradient(90deg,#ff7043,#ff8a33);
+  color: #fff;
+  font-size: 15px;
+  font-weight: 800;
+  cursor: pointer;
+  transition: 0.2s;
+}
+.confirm:hover {
+  opacity: 0.9;
+  transform: translateY(-2px);
+}
+
+/* Scroll fix for order modal */
+.order-modal select,
+.order-modal input {
+  display: block;
+  width: 100%;
+  margin-bottom: 8px;
+}
+
+/* Make form more readable on mobile */
+@media (max-width: 720px) {
+  .order-modal {
+    padding-bottom: 80px;
+    font-size: 14px;
+  }
+}
+
+}
+</style>
+</head>
+<body>
+
+<header class="header" role="banner">
+  <div class="header-left">
+    <div class="logo-box"><img id="logo" src="https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEiEexIDazchd0AO-OR7urHMaw_NvBmCf787J31m8sW3Oxl2FobxFYn4E0t4u_j-urY09FmaTHSRhr2XLO15CJhRYz1qfSuHpqXomr8F124nBgtMbnICW6uO0m5Z7e4CXQrVf2I-2UGLgx-ms_gmnX45Yz5-9NFFjdHvbiFFj9QU_AUMsPXB0wBFQyzbh5o/s960/278170947_718642506169233_2174782035044474273_n.jpg" alt="Raiya Fashion Logo"></div>
+    <div>
+      <div class="header-title">রাইয়া ফ্যাশন</div>
+      <div class="header-sub">Online Saree & Three-piece Collections</div>
+    </div>
+  </div>
+  <div class="header-right" role="navigation">
+    <div class="phone">Help: <strong>01757296818</strong></div>
+    <button class="wa-btn" onclick="window.open('https://wa.me/8801757296818','_blank')">WhatsApp</button>
+  </div>
+</header>
+
+
+<main class="container" role="main">
+  <div class="products-grid" id="grid" aria-live="polite"></div>
+</main>
+
+<!-- Image viewer -->
+<div id="viewer" class="viewer" aria-hidden="true">
+  <button class="vclose" onclick="closeViewer()">✕</button>
+  <div class="vnav">
+    <button onclick="viewerPrev()">‹</button>
+    <button onclick="viewerNext()">›</button>
+  </div>
+  <img id="viewerImg" class="vimg" src="" alt="Preview">
+</div>
+
+<!-- Order modal (persistent) -->
+<div id="orderModal" class="order-modal" aria-hidden="true">
+  <div style="display:flex;gap:12px;align-items:center">
+    <img id="orderImg" src="" alt="product" style="width:96px;height:96px;object-fit:cover;border-radius:8px">
+    <div style="flex:1">
+      <div id="orderNameTitle" style="font-weight:800"></div>
+      <div id="orderDesc" style="color:#666;margin-top:6px"></div>
+      <div id="orderPrice" style="margin-top:6px;font-weight:800;color:var(--accent)"></div>
+    </div>
+    <div style="width:44px;text-align:right"><button onclick="closeOrder()" style="border:0;background:#fff;font-size:20px;cursor:pointer">✕</button></div>
+  </div>
+
+  <div style="margin-top:12px">
+    <label class="small">Size</label>
+    <select id="orderSize" class="input"></select>
+
+    <label class="small">Quantity</label>
+    <div style="display:flex;gap:8px;align-items:center;margin-top:6px">
+      <button onclick="orderQtyChange(-1)" style="padding:8px;border-radius:8px;border:1px solid #eee;background:#fff">−</button>
+      <input id="orderQty" type="number" value="1" min="1" style="width:70px;text-align:center;padding:8px;border-radius:6px;border:1px solid #eee">
+      <button onclick="orderQtyChange(1)" style="padding:8px;border-radius:8px;border:1px solid #eee;background:#fff">+</button>
+      <div id="orderStockInfo" style="margin-left:8px;color:#666"></div>
+    </div>
+
+    <label class="small" style="margin-top:10px">Your Name</label>
+    <input id="custName" class="input" type="text" placeholder="আপনার নাম">
+
+    <label class="small">Mobile Number</label>
+    <input id="custPhone" class="input" type="text" placeholder="+8801XXXXXXXXX">
+
+    <label class="small">Division</label>
+    <select id="orderDivision" class="input"></select>
+
+    <label class="small">District</label>
+    <select id="orderDistrict" class="input"></select>
+
+    <label class="small">Thana (type)</label>
+    <input id="orderThana" class="input" type="text" placeholder="থানার নাম">
+
+    <label class="small">Address</label>
+    <input id="orderAddress" class="input" type="text" placeholder="রোড/হাউস/এলাকা">
+
+    <label class="small">Delivery</label>
+    <select id="orderDelivery" class="input"><option value="inside">ঢাকার ভিতরে — ৳80</option><option value="outside">ঢাকার বাইরে — ৳150</option></select>
+
+    <label class="small">Payment</label>
+    <select id="orderPayment" class="input"><option value="cod">Cash on Delivery</option><option value="bkash">bKash (Send to: 01757296818)</option><option value="nagad">Nagad (Send to: 01757296818)</option></select>
+
+    <div style="margin-top:10px" class="totals"><div>Unit: <span id="orderUnit">৳0</span></div><div>Delivery: <span id="orderDel">৳0</span></div><div style="font-weight:800">Total: <span id="orderTotal">৳0</span></div></div>
+
+    <button id="orderSubmit" class="confirm" style="margin-top:12px">Confirm & Send WhatsApp</button>
+  </div>
+</div>
+
+<footer class="footer">© 2025 Raiya Fashion — Contact: 01757296818 — Messenger: raiyafashion</footer>
+
+<script>
+const SELLER = '01757296818';
+
+let products = [
+  {id:'p1',name:'Digital Print Three Piece',desc:'Cotton Silk',price:1300,old:1500,sizes:['36','38','40','42','42','44','46',],images:['https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEiQODX8m2mAb84QuXLe1Ip-DAaaBH87DTGAfk6sJas5FtjaNe3tAN82AQatQ4DlxufP4SOnGcOQEFR9TsIBc1CUb36HAaF5yXa5WCFA7tuMKP68ArSIXAKRoJ6Nl66QQ2jxME_dKs4E6e8Y3fWd1lw3KKwb2xPP32eVXZsKm9tRBPBsbyV4Af_KLAlnnNU/s1200/New%20collection.jpg','https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEjS1sl62vpq7BQFlHsnpDmg4Ll8JVjscHRgOoQN6WgNmw5HZRFyfsjYaqy0CWSog7w2t89G4Ka6aQOwGntt3TA5SUNXFiTCgi2ZkaEIF56K44yeZJCBTG5Kp0PRl3wG5vXkWw_28pPF5D1PhgJLhob8E0UqRgT1CNSNcG70-IJ0o0cCoKLtNuW_3YLheag/s544/Screenshot_7.jpg?text=3P+2','https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEiWeigsj3a1dxC9EKL7kOre9pWyFMc5beK_HIgEF2rLB1zb7uotBkNNFfy8d4xO-OXwWP8E80E3QTbHmefLl2-HADR6qmUYatpYg6EIICAx8CvdmOc3iIi_oN9ermqFN934aR1eSxAWnhTGvMMqcH18Rnn0xqsc1xK0QJRCjo4tshW-Q6oi89zZ0Dxkrm4/s533/Screenshot_8.jpg?text=3P+3'],stock:192,rating:4.5},
+  {id:'p2',name:'Green Handloom Saree',desc:'Handloom cotton saree',price:1850,old:0,sizes:['Free Size'],images:['https://www.karagiri.com/cdn/shop/products/kanjivaram-saree-castleton-green-kanjivaram-saree-silk-saree-online-30869281636545.jpg?v=1648497555','https://via.placeholder.com/1200x900/ccffdd/000000?text=Saree+2'],stock:0,rating:4.2},
+  {id:'p3',name:'Cotton Unstitched Three Piece',desc:'Premium cotton digital print',price:1350,old:0,sizes:['36','38','40','42','42','44','46',],images:['https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEh_u4x4axR3bUXCjNWL8BXLxyZHomQRO2ENQ_cw3X57qq_lz_PgNL4w1kw54W7E13CDdPBvrbyuTCl9egTflV31wnrD5OMMYcB6BxrDRYjOklvUYqdSo4UwNGjOTr5fASha7gUk3lPLVQ_amSgkR6VnFyFwgy_56141vk0VKvGtC5Vnmg6O1BLbhgcGefY/s1280/1.jpgg?v=1698997498','https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEjhoz7Oleig9cXcNUoQr9V1ncCksQ-fnYxPbmM6tUOI7IaInwgFHYn83C6r1du44ho1PAyXxIcDSl_bwMixz3-TlhOL9BZHJjdfvWSMpr93h2cvS5rr1eAHt2lTpwxZ1mS7BKfZGyyQ9kul7uQLl8aO1A-BeqTv5NgywF6omTvwkzBXclii-1GDwj-XssE/s1280/2.jpg?text=Kurti+2'],stock:5,rating:4.0},
+  {id:'p4',name:'Best Pakistani Dresses',desc:'Three Piece',price:1350,old:2600,sizes:['36','38','40','42','42','44','46',],images:['https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEgumWhJHP1jiaxxL-Bg3jBuKiSxUTuaFbOL0RnneVwY8T2nIRqZDJPeYXHfdRX3jvkUKmzDmU8FmFJkLjWa9gsZ0yuJnnIFFBI4gxyJ0-XaexwEIl5GZvpl_oCB9EYPD9F0OkohoBvONHMH30iugRAGaJwytyIbNG5bTPYvLQQUr4bwMPpiIPxjWQEWlMk/s1600/9.jpg?v=1753173345','https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEhLq8sIC-DKxxsKPDs52NikXoUwbKb0Jr6-Jap2KeFDNkf7aFHuNYy-83J6jgPDDKXz6Rt5Q9skd9kdHkqY0Cld-dsCVjB6vQhmWeF-4zFoA3oY0aLg472i1Bbb0jGT3Rgg_e2iJl1lAoUVnMdUpJayWvuCQXiTvZ1uHxFvxbgg8k4cnh41-00XEx77AUc/s1200/0.jpg?text=Silk+2'],stock:573,rating:4.8}
+];
+
+function renderStars(r){ r=Number(r)||0; let s=''; for(let i=1;i<=5;i++) s += i<=Math.round(r)?'★':'☆'; return s; }
+
+const grid = document.getElementById('grid');
+
+function renderProducts(){
+  grid.innerHTML='';
+  products.forEach(p=>{
+    const card = document.createElement('div'); card.className='card';
+
+    const carousel = document.createElement('div'); carousel.className='carousel'; carousel.dataset.id = p.id;
+
+    p.images.forEach((src, idx)=>{
+      const slide = document.createElement('div'); slide.className='slide'+(idx===0?' active':'');
+      const img = document.createElement('img'); img.src = src; img.alt = p.name + ' ' + (idx+1);
+      img.loading = 'lazy';
+      img.onclick = ()=> openViewer(p.id, idx);
+      slide.appendChild(img);
+      carousel.appendChild(slide);
+    });
+
+    const nav = document.createElement('div'); nav.className='nav';
+    const prev = document.createElement('button'); prev.innerText='‹'; prev.onclick = (e)=>{ e.stopPropagation(); slidePrev(p.id); };
+    const next = document.createElement('button'); next.innerText='›'; next.onclick = (e)=>{ e.stopPropagation(); slideNext(p.id); };
+    nav.appendChild(prev); nav.appendChild(next);
+    carousel.appendChild(nav);
+
+    const dots = document.createElement('div'); dots.className='dots';
+    p.images.forEach((_,i)=>{ const b=document.createElement('button'); if(i===0) b.classList.add('active'); b.onclick=(e)=>{ e.stopPropagation(); setSlide(p.id,i); }; dots.appendChild(b); });
+    carousel.appendChild(dots);
+
+    // stock badge
+    const badge = document.createElement('div'); badge.className='stock-badge ' + (p.stock>0?'stock-available':'stock-out'); badge.innerText = p.stock>0? (p.stock+' Available') : 'Out of Stock';
+    carousel.appendChild(badge);
+
+    const body = document.createElement('div'); body.className='body';
+    const h3 = document.createElement('h3'); h3.innerText = p.name;
+    const prRow = document.createElement('div'); prRow.className='price-row';
+    const priceWrap = document.createElement('div'); const price = document.createElement('div'); price.className='price'; price.innerText='৳'+p.price; priceWrap.appendChild(price); if(p.old && p.old>0){ const old=document.createElement('div'); old.className='old'; old.innerText='৳'+p.old; priceWrap.appendChild(old); }
+    const rating = document.createElement('div'); rating.className='rating'; rating.innerHTML = renderStars(p.rating) + ' <span style="font-size:13px;color:#666">('+p.rating+')</span>';
+    prRow.appendChild(priceWrap); prRow.appendChild(rating);
+
+    const desc = document.createElement('div'); desc.className='small'; desc.innerText = p.desc;
+
+    const actions = document.createElement('div'); actions.className='actions';
+    const orderBtn = document.createElement('button'); orderBtn.className = 'btn ' + (p.stock>0? 'btn-order':'btn-disabled'); orderBtn.innerText = p.stock>0? 'Order':'Out of Stock'; if(p.stock>0) orderBtn.onclick = ()=> openOrderModal(p.id);
+    const waBtn = document.createElement('button'); waBtn.className='btn btn-wa'; waBtn.innerText='WhatsApp'; waBtn.onclick = ()=> quickWhats(p.id);
+    const msgBtn = document.createElement('button'); msgBtn.className='btn btn-msg'; msgBtn.innerText='Messenger'; msgBtn.onclick = ()=> window.open('https://m.me/raiyafashion','_blank');
+    actions.appendChild(orderBtn); actions.appendChild(waBtn); actions.appendChild(msgBtn);
+
+    body.appendChild(h3); body.appendChild(prRow); body.appendChild(desc); body.appendChild(actions);
+
+    card.appendChild(carousel); card.appendChild(body);
+    grid.appendChild(card);
+  });
+}
+renderProducts();
+
+/* carousel controls */
+function getCarousel(prodId){ return document.querySelector('.carousel[data-id="'+prodId+'"]'); }
+function setSlide(prodId, idx){
+  const c = getCarousel(prodId); if(!c) return;
+  const slides = c.querySelectorAll('.slide'); const dots = c.querySelectorAll('.dots button');
+  slides.forEach((s,i)=> s.classList.toggle('active', i===idx));
+  dots.forEach((d,i)=> d.classList.toggle('active', i===idx));
+}
+function slideNext(prodId){ const c=getCarousel(prodId); if(!c) return; const slides=c.querySelectorAll('.slide'); let a=-1; slides.forEach((s,i)=>{ if(s.classList.contains('active')) a=i; }); setSlide(prodId,(a+1)%slides.length); }
+function slidePrev(prodId){ const c=getCarousel(prodId); if(!c) return; const slides=c.querySelectorAll('.slide'); let a=-1; slides.forEach((s,i)=>{ if(s.classList.contains('active')) a=i; }); setSlide(prodId,(a-1+slides.length)%slides.length); }
+
+/* viewer */
+let viewerProd = null; let viewerIdx = 0;
+const viewer = document.getElementById('viewer'); const viewerImg = document.getElementById('viewerImg');
+function openViewer(prodId, idx){ const prod = products.find(p=>p.id===prodId); if(!prod) return; viewerProd = prod; viewerIdx = idx||0; viewerImg.src = prod.images[viewerIdx]; viewer.classList.add('show'); viewer.setAttribute('aria-hidden','false'); document.body.style.overflow='hidden'; }
+function closeViewer(){ viewer.classList.remove('show'); viewer.setAttribute('aria-hidden','true'); document.body.style.overflow=''; }
+function viewerNext(){ if(!viewerProd) return; viewerIdx = (viewerIdx+1)%viewerProd.images.length; viewerImg.src = viewerProd.images[viewerIdx]; }
+function viewerPrev(){ if(!viewerProd) return; viewerIdx = (viewerIdx-1+viewerProd.images.length)%viewerProd.images.length; viewerImg.src = viewerProd.images[viewerIdx]; }
+document.addEventListener('keydown', (e)=>{ if(e.key==='Escape') closeViewer(); if(e.key==='ArrowRight') viewerNext(); if(e.key==='ArrowLeft') viewerPrev(); });
+
+/* order modal persistent */
+const orderModal = document.getElementById('orderModal');
+let currentProduct = null;
+
+function populateDivisions(selDiv, selDist){
+  const addr = {
+    "Dhaka":["Dhaka","Gazipur","Narayanganj","Narsingdi","Manikganj","Munshiganj","Tangail","Kishoreganj","Faridpur","Rajbari","Gopalganj","Madaripur","Shariatpur"],
+    "Chattogram":["Chattogram","Cox's Bazar","Feni","Noakhali","Laxmipur","Brahmanbaria","Chandpur","Bandarban","Rangamati","Khagrachari","Comilla"],
+    "Rajshahi":["Rajshahi","Naogaon","Natore","Chapainawabganj","Joypurhat","Bogra","Sirajganj","Pabna"],
+    "Rangpur":["Rangpur","Dinajpur","Thakurgaon","Panchagarh","Kurigram","Lalmonirhat","Gaibandha","Nilphamari"],
+    "Khulna":["Khulna","Jessore","Satkhira","Bagerhat","Jhenaidah","Narail","Magura","Kushtia","Chuadanga","Meherpur"],
+    "Barisal":["Barisal","Patuakhali","Bhola","Pirojpur","Jhalokathi","Barguna"],
+    "Sylhet":["Sylhet","Moulvibazar","Habiganj","Sunamganj"],
+    "Mymensingh":["Mymensingh","Netrokona","Jamalpur","Sherpur"]
+  };
+  const div = document.getElementById('orderDivision'); const dist = document.getElementById('orderDistrict');
+  div.innerHTML=''; div.add(new Option('Select Division','')); Object.keys(addr).forEach(k=> div.add(new Option(k,k)));
+  div.onchange = function(){ dist.innerHTML=''; dist.add(new Option('Select District','')); const arr = addr[this.value]||[]; arr.forEach(d=> dist.add(new Option(d,d))); };
+  if(selDiv) div.value = selDiv;
+  if(selDist) dist.value = selDist;
+}
+
+function openOrderModal(prodId){
+  const prod = products.find(p=>p.id===prodId); if(!prod) return;
+  currentProduct = prod;
+  document.getElementById('orderImg').src = prod.images[0];
+  document.getElementById('orderNameTitle').innerText = prod.name;
+  document.getElementById('orderDesc').innerText = prod.desc;
+  document.getElementById('orderPrice').innerText = '৳'+prod.price;
+  const sizeSel = document.getElementById('orderSize'); sizeSel.innerHTML=''; prod.sizes.forEach(s=> sizeSel.add(new Option(s,s)));
+  document.getElementById('orderQty').value = 1;
+  document.getElementById('orderStockInfo').innerText = prod.stock>0? (prod.stock+' pcs available') : 'Out of Stock';
+  populateDivisions();
+  updateOrderTotals();
+  orderModal.classList.add('show');
+  orderModal.setAttribute('aria-hidden','false');
+  document.body.style.overflow='hidden';
+}
+
+function closeOrder(){ orderModal.classList.remove('show'); orderModal.setAttribute('aria-hidden','true'); document.body.style.overflow=''; }
+
+function orderQtyChange(d){
+  const q = document.getElementById('orderQty'); let v = parseInt(q.value)||1; v+=d; if(v<1) v=1; if(currentProduct && v>currentProduct.stock) v=currentProduct.stock; q.value=v; updateOrderTotals();
+}
+document.getElementById('orderQty').addEventListener('input', updateOrderTotals);
+document.getElementById('orderDelivery').addEventListener('change', updateOrderTotals);
+document.getElementById('orderPayment').addEventListener('change', ()=>{});
+
+function updateOrderTotals(){
+  if(!currentProduct) return;
+  const qty = parseInt(document.getElementById('orderQty').value)||1;
+  const unit = currentProduct.price * qty;
+  const delivery = document.getElementById('orderDelivery').value==='inside'?80:150;
+  document.getElementById('orderUnit').innerText = '৳'+unit;
+  document.getElementById('orderDel').innerText = '৳'+delivery;
+  document.getElementById('orderTotal').innerText = '৳'+(unit+delivery);
+}
+
+document.getElementById('orderSubmit').addEventListener('click', ()=>{
+  const name = document.getElementById('custName').value.trim();
+  const phone = document.getElementById('custPhone').value.trim();
+  const division = document.getElementById('orderDivision').value;
+  const district = document.getElementById('orderDistrict').value;
+  const thana = document.getElementById('orderThana').value.trim();
+  const addr = document.getElementById('orderAddress').value.trim();
+  if(!name || !phone || !division || !district || !thana || !addr){ alert('দয়া করে সব প্রয়োজনীয় তথ্য পূরণ করুন'); return; }
+  const qty = parseInt(document.getElementById('orderQty').value)||1;
+  if(qty>currentProduct.stock){ alert('স্টকের বাইরে অর্ডার করা যাবে না'); return; }
+  const size = document.getElementById('orderSize').value;
+  const delivery = document.getElementById('orderDelivery').value==='inside'?'ঢাকার ভিতরে':'ঢাকার বাইরে';
+  const deliveryFee = document.getElementById('orderDelivery').value==='inside'?80:150;
+  const total = (currentProduct.price * qty) + deliveryFee;
+  const payment = document.getElementById('orderPayment').value;
+  let msg = `Order from Raiya Fashion\n\nProduct: ${currentProduct.name}\nSize: ${size}\nQty: ${qty}\nUnit: ৳${currentProduct.price}\nDelivery: ${delivery}\nTotal: ৳${total}\n\nName: ${name}\nPhone: ${phone}\nAddress: ${division}, ${district}, ${thana}, ${addr}\nPayment: ${payment}`;
+  const waNum = '880' + SELLER.replace(/\D/g,'').slice(1);
+  window.open('https://wa.me/' + waNum + '?text=' + encodeURIComponent(msg), '_blank');
+  currentProduct.stock = Math.max(0, currentProduct.stock - qty);
+  renderProducts();
+  closeOrder();
+  alert('অর্ডার গ্রহণ করা হয়েছে — WhatsApp খুলবে।');
+});
+
+function quickWhats(id){
+  const prod = products.find(p=>p.id===id); if(!prod) return;
+  const waNum = '880' + SELLER.replace(/\D/g,'').slice(1);
+  window.open('https://wa.me/' + waNum + '?text=' + encodeURIComponent('Hi, I want to order '+prod.name), '_blank');
+}
+
+/* close viewer when clicking backdrop */
+document.getElementById('viewer').addEventListener('click',(e)=>{ if(e.target.id==='viewer') closeViewer(); });
+
+</script>
+</body>
+</html>
